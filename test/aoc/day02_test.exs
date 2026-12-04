@@ -3,16 +3,35 @@ defmodule AoC.Day02Test do
 
   import AoC.Day02
 
-  @example """
-  """
+  # {program, expected distance} from the puzzle text
+  @part1_examples [
+    {"obbvb", 16},
+    {"roygbv", 11},
+    {"vbgyor", 30},
+    {"vvvvvv", 35}
+  ]
 
-  @tag :skip
-  test "part 1 example" do
-    assert part1(@example) == nil
+  for {program, expected} <- @part1_examples do
+    @program program
+    @expected expected
+    test "part 1: #{program} travels #{expected}" do
+      assert part1(@program) == @expected
+    end
   end
 
-  @tag :skip
-  test "part 2 example" do
-    assert part2(@example) == nil
+  # {program, expected distance after rearranging} from the puzzle text
+  @part2_examples [
+    {"rybryb", 32},
+    {"vrvbvg", 33},
+    {"groovyyoyo", 55},
+    {"roygbvroygbvroygbv", 103}
+  ]
+
+  for {program, expected} <- @part2_examples do
+    @program program
+    @expected expected
+    test "part 2: #{program} travels #{expected}" do
+      assert part2(@program) == @expected
+    end
   end
 end
