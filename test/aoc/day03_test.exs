@@ -96,8 +96,87 @@ defmodule AoC.Day03Test do
     end
   end
 
-  @tag :skip
-  test "part 2 example" do
-    assert part2("") == nil
+  # {name, map, expected number of squares at any rotation} from the puzzle text
+  @part2_examples [
+    {"one grid-aligned square",
+     """
+     #...#
+     .....
+     .....
+     .....
+     #...#
+     """, 1},
+    {"one tilted square",
+     """
+     .#...
+     ....#
+     .....
+     #....
+     ...#.
+     """, 1},
+    {"one diamond",
+     """
+     ..#..
+     .....
+     #...#
+     .....
+     ..#..
+     """, 1},
+    {"one shallow tilted square",
+     """
+     ....#..
+     .......
+     #......
+     .......
+     ......#
+     .......
+     ..#....
+     """, 1},
+    {"3x3 lattice",
+     """
+     #..#..#
+     .......
+     .......
+     #..#..#
+     .......
+     .......
+     #..#..#
+     """, 6},
+    {"tilted 3x3 lattice",
+     """
+     ..#....
+     ....#..
+     .#....#
+     ...#...
+     #....#.
+     ..#....
+     ....#..
+     """, 6},
+    {"squares among noise",
+     """
+     #.###
+     .##.#
+     ##.##
+     .#.#.
+     .##.#
+     """, 5},
+    {"full 7x7 grid",
+     """
+     #######
+     #######
+     #######
+     #######
+     #######
+     #######
+     #######
+     """, 196}
+  ]
+
+  for {name, map, expected} <- @part2_examples do
+    @map map
+    @expected expected
+    test "part 2: #{name} has #{expected}" do
+      assert part2(@map) == @expected
+    end
   end
 end

@@ -4,25 +4,34 @@ defmodule AoC.Day03 do
   def part1(input) do
     {coords, grid_size} = parse(input)
 
-    coords
-    |> Enum.reduce(0, fn coord, acc ->
-      acc + count_squares_for_coord(coord, coords, grid_size)
-    end)
+    Enum.sum_by(coords, &count_squares_for_coord(&1, coords, grid_size))
   end
 
   def part2(input) do
-    input
-    |> parse()
+    {coords, grid_size} = parse(input)
 
-    nil
+    Enum.sum_by(coords, &count_rotated_squares_for_coord(&1, coords, grid_size))
   end
 
-  def count_squares_for_coord({x, y}, coords, grid_size) do
-    for n <- 1..(grid_size - 1) do
+  defp count_squares_for_coord({x, y}, coords, grid_size) do
+    max_n = min(grid_size - 1 - x, grid_size - 1 - y)
+
+    Enum.count(1..max_n//1, fn n ->
       candidates = [{x + n, y}, {x, y + n}, {x + n, y + n}]
-      if Enum.all?(candidates, &Enum.member?(coords, &1)), do: 1, else: 0
+      Enum.all?(candidates, &MapSet.member?(coords, &1))
+    end)
+  end
+
+  # side {a, b} with a >= 1, b >= 0; each next side turns {u, v} into {-v, u}
+  defp count_rotated_squares_for_coord({x, y}, coords, grid_size) do
+    for a <- 1..(grid_size - 1)//1,
+        b <- 0..(grid_size - 1 - a)//1,
+        reduce: 0 do
+      acc ->
+        candidates = [{x + a, y + b}, {x + a - b, y + b + a}, {x - b, y + a}]
+
+        if Enum.all?(candidates, &MapSet.member?(coords, &1)), do: acc + 1, else: acc
     end
-    |> Enum.sum()
   end
 
   defp to_coords(rows) do
@@ -33,7 +42,7 @@ defmodule AoC.Day03 do
         do: {x, y}
   end
 
-  def parse(input) do
+  defp parse(input) do
     rows = String.split(input, "\n", trim: true)
 
     {to_coords(rows), length(rows)}
