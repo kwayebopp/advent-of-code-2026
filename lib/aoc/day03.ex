@@ -1,42 +1,57 @@
 defmodule AoC.Day03 do
   @moduledoc "https://adventofcode.com/2026/day/3"
 
+  # points are {x, y}: x increases to the right, y increases downward
+
+  # grid-aligned: every step {n, 0} that fits in the grid
   def part1(input) do
     {coords, grid_size} = parse(input)
 
-    Enum.sum_by(coords, &count_squares_for_coord(&1, coords, grid_size))
+    for p <- coords,
+        n <- 1..(grid_size - 1)//1,
+        square?(p, {n, 0}, coords),
+        reduce: 0,
+        do: (acc -> acc + 1)
   end
 
+  # any rotation: the first step ends at another tree, in the quadrant dx >= 1, dy >= 0
   def part2(input) do
-    {coords, grid_size} = parse(input)
+    {coords, _grid_size} = parse(input)
 
-    Enum.sum_by(coords, &count_rotated_squares_for_coord(&1, coords, grid_size))
+    for p <- coords,
+        q <- coords,
+        step = vector(p, q),
+        in_quadrant?(step),
+        square?(p, step, coords),
+        reduce: 0,
+        do: (acc -> acc + 1)
   end
 
-  defp count_squares_for_coord({x, y}, coords, grid_size) do
-    max_n = min(grid_size - 1 - x, grid_size - 1 - y)
+  # from p facing along step: corners ahead, to the right, and diagonally across
+  defp square?(p, step, coords) do
+    right = turn_right(step)
 
-    Enum.count(1..max_n//1, fn n ->
-      candidates = [{x + n, y}, {x, y + n}, {x + n, y + n}]
-      Enum.all?(candidates, &MapSet.member?(coords, &1))
-    end)
+    ahead = move(p, step)
+    beside = move(p, right)
+    across = move(ahead, right)
+
+    Enum.all?([ahead, across, beside], &MapSet.member?(coords, &1))
   end
 
-  # side {a, b} with a >= 1, b >= 0; each next side turns {u, v} into {-v, u}
-  defp count_rotated_squares_for_coord({x, y}, coords, grid_size) do
-    for a <- 1..(grid_size - 1)//1,
-        b <- 0..(grid_size - 1 - a)//1,
-        reduce: 0 do
-      acc ->
-        candidates = [{x + a, y + b}, {x + a - b, y + b + a}, {x - b, y + a}]
+  defp in_quadrant?({dx, dy}), do: dx >= 1 and dy >= 0
 
-        if Enum.all?(candidates, &MapSet.member?(coords, &1)), do: acc + 1, else: acc
-    end
-  end
+  # point + vector → point
+  defp move({x, y}, {dx, dy}), do: {x + dx, y + dy}
+
+  # point → point gives the vector between them
+  defp vector({x1, y1}, {x2, y2}), do: {x2 - x1, y2 - y1}
+
+  # vector → vector, rotated 90deg clockwise
+  defp turn_right({dx, dy}), do: {-dy, dx}
 
   defp to_coords(rows) do
-    for {row, x} <- Enum.with_index(rows),
-        {char, y} <- row |> String.graphemes() |> Enum.with_index(),
+    for {row, y} <- Enum.with_index(rows),
+        {char, x} <- row |> String.graphemes() |> Enum.with_index(),
         char == "#",
         into: MapSet.new(),
         do: {x, y}
